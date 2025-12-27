@@ -232,6 +232,22 @@ mg.include('scripts/lua/settings_header.lp','r')
             </div>
         </div>
     </div>
+    <div class="col-lg-12">
+        <div class="box box-warning settings-level-expert d-none">
+            <div class="box-header with-border">
+                <h3 class="box-title" data-configkeys="dns.domainServers">Custom Domain Forwarding</h3>
+            </div>
+            <div class="box-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <p>Configure specific domains to be forwarded to specific upstream servers.</p>
+                        <p>The following list contains all custom domain forwarders you want to add. The expected format is one entry per line in form of <code>&lt;enabled&gt;,&lt;domain&gt;,&lt;server&gt;[#&lt;port&gt;]</code>. A valid config line could look like <code>true,example.com,1.2.3.4</code> or <code>true,office.lan,10.0.0.5#5353</code></p>
+                        <textarea class="form-control field-sizing-content" id="dns.domainServers" data-key="dns.domainServers" placeholder="Enter custom domain forwarders, one per line" style="resize: vertical;"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="col-lg-12 save-button-container">
         <button type="button" class="btn btn-primary save-button"><i class="fa-solid fa-fw fa-floppy-disk"></i>&nbsp;Save & Apply</button>
     </div>
