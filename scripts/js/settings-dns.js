@@ -145,6 +145,7 @@ function processDNSConfig() {
       fillDNSupstreams(data.config.dns.upstreams, data.dns_servers);
       setInterfaceName(data.config.dns.interface.value);
       setConfigValues("dns", "dns", data.config.dns);
+      renderCustomDomainResolvers();
     })
     .fail(data => {
       apiFailure(data);
@@ -153,4 +154,95 @@ function processDNSConfig() {
 
 $(() => {
   processDNSConfig();
+
+  // Add event listeners for Custom Domain Resolvers
+  $("#add_custom_domain_resolver").on("click", addCustomDomainResolver);
+
+  // Use delegation for dynamically created delete buttons
+  $("#customDomainResolversTable").on("click", ".delete-custom-resolver", function () {
+    const index = $(this).data("index");
+    deleteCustomDomainResolver(index);
+  });
 });
+
+function renderCustomDomainResolvers() {
+  const textarea = $("#dns\\.customDomainResolvers");
+  const tableBody = $("#customDomainResolversTable tbody");
+  tableBody.empty();
+
+  const raw = textarea.val();
+  if (!raw) return;
+
+  const lines = raw.split("\n");
+  lines.forEach((line, index) => {
+    if (!line.trim()) return;
+
+    // Parse: enabled,domain,server[#port]
+    const parts = line.split(",");
+    if (parts.length < 3) return;
+
+    const enabled = parts[0] === "true";
+    const domain = parts[1];
+    const serverParts = parts[2].split("#");
+    const server = serverParts[0];
+    const port = serverParts.length > 1 ? serverParts[1] : "";
+
+    const row = `
+      <tr>
+        <td>${utils.escapeHtml(domain)}</td>
+        <td>${utils.escapeHtml(server)}</td>
+        <td>${utils.escapeHtml(port)}</td>
+        <td>
+          <button type="button" class="btn btn-danger btn-xs delete-custom-resolver" data-index="${index}">
+            <span class="fa fa-trash"></span>
+          </button>
+        </td>
+      </tr>
+    `;
+    tableBody.append(row);
+  });
+}
+
+function addCustomDomainResolver() {
+  const domain = $("#new_custom_domain").val().trim();
+  const server = $("#new_custom_server").val().trim();
+  const port = $("#new_custom_port").val().trim();
+
+  if (!domain || !server) {
+    utils.showAlert("error", "", "Error", "Domain and Server IP are required");
+    return;
+  }
+
+  let entry = `true,${domain},${server}`;
+  if (port) {
+    entry += `#${port}`;
+  }
+
+  const textarea = $("#dns\\.customDomainResolvers");
+  let currentVal = textarea.val();
+  if (currentVal && currentVal.length > 0 && !currentVal.endsWith("\n")) {
+    currentVal += "\n";
+  }
+
+  textarea.val(currentVal + entry);
+
+  // Clear inputs
+  $("#new_custom_domain").val("");
+  $("#new_custom_server").val("");
+  $("#new_custom_port").val("");
+
+  renderCustomDomainResolvers();
+}
+
+function deleteCustomDomainResolver(index) {
+  const textarea = $("#dns\\.customDomainResolvers");
+  const raw = textarea.val();
+  if (!raw) return;
+
+  const lines = raw.split("\n");
+  if (index >= 0 && index < lines.length) {
+    lines.splice(index, 1);
+    textarea.val(lines.join("\n"));
+    renderCustomDomainResolvers();
+  }
+}

@@ -235,14 +235,57 @@ mg.include('scripts/lua/settings_header.lp','r')
     <div class="col-lg-12">
         <div class="box box-warning settings-level-expert d-none">
             <div class="box-header with-border">
-                <h3 class="box-title" data-configkeys="dns.domainServers">Custom Domain Forwarding</h3>
+                <h3 class="box-title" data-configkeys="dns.customDomainResolvers">Custom Domain Resolvers</h3>
             </div>
             <div class="box-body">
                 <div class="row">
                     <div class="col-lg-12">
                         <p>Configure specific domains to be forwarded to specific upstream servers.</p>
-                        <p>The following list contains all custom domain forwarders you want to add. The expected format is one entry per line in form of <code>&lt;enabled&gt;,&lt;domain&gt;,&lt;server&gt;[#&lt;port&gt;]</code>. A valid config line could look like <code>true,example.com,1.2.3.4</code> or <code>true,office.lan,10.0.0.5#5353</code></p>
-                        <textarea class="form-control field-sizing-content" id="dns.domainServers" data-key="dns.domainServers" placeholder="Enter custom domain forwarders, one per line" style="resize: vertical;"></textarea>
+                        <!-- Hidden textarea for data binding -->
+                        <textarea class="hidden" id="dns.customDomainResolvers" data-key="dns.customDomainResolvers"></textarea>
+                        
+                        <!-- Add New Form -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Domain:</label>
+                                    <input type="text" class="form-control" id="new_custom_domain" placeholder="example.com">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>Server IP:</label>
+                                    <input type="text" class="form-control" id="new_custom_server" placeholder="1.2.3.4">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label>Port (Optional):</label>
+                                    <input type="number" class="form-control" id="new_custom_port" placeholder="53">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <label>&nbsp;</label>
+                                <button type="button" class="btn btn-success btn-block" id="add_custom_domain_resolver">Add</button>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        <!-- List Table -->
+                        <table class="table table-striped table-bordered" id="customDomainResolversTable">
+                            <thead>
+                                <tr>
+                                    <th>Domain</th>
+                                    <th>Server</th>
+                                    <th>Port</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- JS will populate this -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
